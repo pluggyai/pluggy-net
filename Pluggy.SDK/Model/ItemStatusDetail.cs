@@ -23,6 +23,9 @@ namespace Pluggy.SDK.Model
 
         [JsonProperty("identity")]
         public ItemStatusProductDetail Identity { get; set; }
+
+        [JsonProperty("exchangeOperations")]
+        public ItemStatusProductDetail ExchangeOperations { get; set; }
     }
 
     public class ItemStatusProductDetail

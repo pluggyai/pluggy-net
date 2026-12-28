@@ -54,6 +54,7 @@ Current SDK endpoints in `PluggyAPI.cs`:
 | Transactions | `FetchTransactions()`, `FetchTransaction()` | /transactions |
 | Investments | `FetchInvestments()`, `FetchInvestment()` | /investments |
 | Investment Transactions | `FetchInvestmentTransactions()` | GET /investments/{id}/transactions |
+| Exchange Operations | `FetchExchangeOperations()`, `FetchAllExchangeOperations()`, `FetchExchangeOperation()` | GET /exchange-operations (cursor; `itemId`, `after`), /exchange-operations/{id} |
 | Identity | `FetchIdentity()`, `FetchIdentityByItemId()` | /identity |
 | Categories | `FetchCategories()`, `FetchCategory()` | /categories |
 | Category Rules | `FetchCategoryRules()`, `CreateCategoryRule()`, `DeleteCategoryRule()` | /categories/rules |
@@ -75,6 +76,7 @@ Current SDK endpoints in `PluggyAPI.cs`:
 - GET /identity, GET /identity/{id}
 - GET /consents, GET /consents/{id}
 - GET /loans, GET /loans/{id}
+- GET /exchange-operations (cursor-paginated), GET /exchange-operations/{id}
 - GET /categories, GET /categories/{id}
 - GET /categories/rules, POST /categories/rules, DELETE /categories/rules/{id}
 - Full CRUD /webhooks (POST/PATCH/DELETE opt-in per team, 403 WEBHOOKS_API_FEATURE_NOT_ENABLED otherwise)
