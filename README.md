@@ -24,6 +24,21 @@ All api calls are under the same client, and respect the same behaviour.
 var connectors = await client.FetchConnectors();
 ```
 
+#### Exchange operations
+
+Foreign exchange operations of an item are listed with cursor-based pagination:
+
+```csharp
+// Every operation, following all pages
+var operations = await client.FetchAllExchangeOperations(itemId);
+
+// Or one page at a time: Next is null on the last page, otherwise a query string
+// whose "after" value (URL-decoded) is the cursor for the following call
+var page = await client.FetchExchangeOperations(itemId);
+
+var operation = await client.FetchExchangeOperation(operations[0].Id);
+```
+
 #### Security at transit
 
 At Pluggy we enforce the use of TLSv1.2 or higher. If you are using .NET < 4.7.2, this won't be the default communication for http clients, and you will need to set it.

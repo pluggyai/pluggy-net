@@ -29,6 +29,7 @@ namespace Pluggy.SDK
         protected static readonly string URL_INVESTMENT_TRANSACTIONS = "/investments/{id}/transactions";
         protected static readonly string URL_CONSENTS = "/consents";
         protected static readonly string URL_LOANS = "/loans";
+        protected static readonly string URL_EXCHANGE_OPERATIONS = "/exchange-operations";
         protected static readonly string URL_PAYMENT_RECIPIENTS = "/payments/recipients";
         protected static readonly string URL_PAYMENT_RECIPIENT_INSTITUTIONS = "/payments/recipients/institutions";
         protected static readonly string URL_PAYMENT_REQUESTS = "/payments/requests";
@@ -623,6 +624,53 @@ namespace Pluggy.SDK
         public async Task<Loan> FetchLoan(Guid id)
         {
             return await httpService.GetAsync<Loan>(URL_LOANS + "/{id}", HTTP.Utils.GetSegment(id.ToString()));
+        }
+
+        /// <summary>
+        /// Fetch a single page of an item's foreign exchange operations, the most recently collected first,
+        /// using cursor-based pagination. The page is empty when the item does not exist or its data cannot
+        /// be read. Operations of items shared through MeuPluggy are not available.
+        /// </summary>
+        /// <param name="itemId">Item Id</param>
+        /// <param name="after">Value of the "after" query parameter of the previous page's Next. Omit it to read the first page.</param>
+        /// <returns>CursorPageResults with the operations list and the next cursor link</returns>
+        public async Task<CursorPageResults<ExchangeOperation>> FetchExchangeOperations(Guid itemId, string after = null)
+        {
+            var queryStrings = new Dictionary<string, string>
+            {
+                { "itemId", itemId.ToString() },
+                { "after", after }
+            };
+            return await httpService.GetAsync<CursorPageResults<ExchangeOperation>>(URL_EXCHANGE_OPERATIONS, null, queryStrings);
+        }
+
+        /// <summary>
+        /// Fetch all of an item's foreign exchange operations by sweeping all cursor pages.
+        /// </summary>
+        /// <param name="itemId">Item Id</param>
+        /// <returns>Complete list of exchange operations</returns>
+        public async Task<IList<ExchangeOperation>> FetchAllExchangeOperations(Guid itemId)
+        {
+            var operations = new List<ExchangeOperation>();
+            string after = null;
+            do
+            {
+                var page = await FetchExchangeOperations(itemId, after);
+                operations.AddRange(page.Results);
+                after = ParseAfterFromNext(page.Next);
+            } while (after != null);
+
+            return operations;
+        }
+
+        /// <summary>
+        /// Fetch an exchange operation by its ID
+        /// </summary>
+        /// <param name="id">Exchange operation Id</param>
+        /// <returns>Exchange operation details</returns>
+        public async Task<ExchangeOperation> FetchExchangeOperation(Guid id)
+        {
+            return await httpService.GetAsync<ExchangeOperation>(URL_EXCHANGE_OPERATIONS + "/{id}", HTTP.Utils.GetSegment(id.ToString()));
         }
 
         /// <summary>
