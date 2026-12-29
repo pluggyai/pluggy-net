@@ -1,5 +1,7 @@
 overrides:
   glob: 14.0.2
   minimatch: 11.0.1
+  # GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f, through semantic-release > execa
+  cross-spawn: 7.1.2
 
 onlyBuiltDependencies: []
