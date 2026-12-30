@@ -22,6 +22,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Pluggy.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <Folder Include="HTTP\" />
     <Folder Include="Errors\" />
     <Folder Include="Utils\" />

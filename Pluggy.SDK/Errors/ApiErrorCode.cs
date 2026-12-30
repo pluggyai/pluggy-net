@@ -12,5 +12,21 @@ namespace Pluggy.SDK.Errors
         /// the application's API key. See https://docs.pluggy.ai/docs/security/ip-allowlist
         /// </summary>
         public const string CLIENT_IP_NOT_ALLOWED = "CLIENT_IP_NOT_ALLOWED";
+
+        /// <summary>
+        /// HTTP 403: the request presented no client certificate, and it went to the mTLS host or the
+        /// application blocks requests without one. See https://docs.pluggy.ai/docs/security/client-certificates
+        /// </summary>
+        public const string CLIENT_CERTIFICATE_REQUIRED = "CLIENT_CERTIFICATE_REQUIRED";
+
+        /// <summary>
+        /// HTTP 403: the client certificate is not registered for the application, was removed or has expired.
+        /// </summary>
+        public const string CLIENT_CERTIFICATE_NOT_ALLOWED = "CLIENT_CERTIFICATE_NOT_ALLOWED";
+
+        /// <summary>
+        /// HTTP 403: the request went to the mTLS host and the application has mTLS turned off.
+        /// </summary>
+        public const string CLIENT_MTLS_NOT_ENABLED = "CLIENT_MTLS_NOT_ENABLED";
     }
 }

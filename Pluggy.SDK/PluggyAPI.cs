@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading.Tasks;
 using Pluggy.SDK.Errors;
 using Pluggy.SDK.Helpers;
@@ -55,6 +56,18 @@ namespace Pluggy.SDK
         public PluggyAPI(string _clientId, string _clientSecret, string _baseUrl)
             : this(_clientId, _clientSecret, null, _baseUrl)
         {
+        }
+
+        /// <summary>
+        /// Creates a client that presents a client certificate on every request (mTLS).
+        /// </summary>
+        /// <param name="clientId">Pluggy Client ID</param>
+        /// <param name="clientSecret">Pluggy Client Secret</param>
+        /// <param name="certificate">The certificate downloaded from the Dashboard, with its private key. The key is never sent to Pluggy.</param>
+        /// <param name="baseUrl">The URL of the API. The default is the only host that asks for the certificate.</param>
+        public static PluggyAPI WithClientCertificate(string clientId, string clientSecret, X509Certificate2 certificate, string baseUrl = "https://matls-api.pluggy.ai/")
+        {
+            return new PluggyAPI(clientId, clientSecret, new HttpClient(APIService.CreateHandler(certificate)), baseUrl);
         }
 
         /// <summary>
