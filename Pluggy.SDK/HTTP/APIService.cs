@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Reflection;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
@@ -36,11 +37,32 @@ namespace Pluggy.SDK.HTTP
             _clientId = clientId ?? throw new ArgumentNullException(nameof(clientId), "ClientId is required to execute");
             _clientSecret = clientSecret ?? throw new ArgumentNullException(nameof(clientSecret), "ClientSecret is required to execute");
             _baseUrl = baseUrl;
-            _httpClient = httpClient ?? new HttpClient(new HttpClientHandler
+            _httpClient = httpClient ?? new HttpClient(CreateHandler());
+            _ownHttpClient = httpClient == null;
+        }
+
+        private static HttpClientHandler CreateHandler()
+        {
+            return new HttpClientHandler
             {
                 AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate
-            });
-            _ownHttpClient = httpClient == null;
+            };
+        }
+
+        /// <summary>
+        /// A handler that presents <paramref name="certificate"/> to the servers that ask for one.
+        /// </summary>
+        internal static HttpClientHandler CreateHandler(X509Certificate2 certificate)
+        {
+            if (certificate == null)
+                throw new ArgumentNullException(nameof(certificate));
+            // Without the key, .NET would skip the certificate and send the request without it.
+            if (!certificate.HasPrivateKey)
+                throw new ArgumentException("The certificate must include its private key", nameof(certificate));
+
+            var handler = CreateHandler();
+            handler.ClientCertificates.Add(certificate);
+            return handler;
         }
 
 

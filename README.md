@@ -47,6 +47,31 @@ At Pluggy we enforce the use of TLSv1.2 or higher. If you are using .NET < 4.7.2
 System.Net.ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
 ```
 
+#### Client certificate (mTLS)
+
+To use mTLS, enable it for your application in the Dashboard, send your CSR there and download the
+certificate Pluggy issues. Join the certificate and its private key in a `.pfx` file, protected with
+a password that OpenSSL asks for:
+
+```bash
+openssl pkcs12 -export -in pluggy.crt -inkey pluggy.key -out pluggy.pfx
+```
+
+Then create the client with it:
+
+```csharp
+using System.Security.Cryptography.X509Certificates;
+
+var certificate = new X509Certificate2("pluggy.pfx", Environment.GetEnvironmentVariable("PLUGGY_PFX_PASSWORD"));
+var client = PluggyAPI.WithClientCertificate("YOUR_CLIENT_ID", "YOUR_CLIENT_SECRET", certificate);
+```
+
+This client calls `https://matls-api.pluggy.ai`, the only host that asks for the certificate. If you
+pass your own `HttpClient` to the constructor instead, add the certificate to its handler and use that
+host as the base URL. If the application blocks requests without a certificate, those requests are
+rejected with `403` and `CLIENT_CERTIFICATE_REQUIRED`. See the
+[client certificates guide](https://docs.pluggy.ai/docs/security/client-certificates).
+
 #### Handling API errors
 
 Every API error is thrown as an `ApiException` (`NotFoundException` for 404, `ValidationException`
